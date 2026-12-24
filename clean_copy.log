@@ -1,0 +1,8 @@
+Clean-copy test 2026-12-24: fresh dir with verify390.py + cert390-*.json
+n=6000 f=12150 witness_ok D(y)=3/11 certified_lower_bound=True
+n=7000 f=14176 witness_ok D(y)=0 certified_lower_bound=False
+n=8000 f=16185 witness_ok D(y)=1/11 certified_lower_bound=True
+n=9000 f=18214 witness_ok D(y)=1/11 certified_lower_bound=True
+n=10000 f=20230 witness_ok D(y)=6/11 certified_lower_bound=True
+n=15000 f=30326 witness_ok D(y)=0 certified_lower_bound=False
+ALL CHECKS PASSED
