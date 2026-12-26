@@ -10,20 +10,26 @@ f(n) − 2n ~ c·n/log n and the value of c remain open.
 | n | f(n) | f(n) − 2n | (f(n)−2n)·ln n / n | lower-bound status |
 |---|---|---|---|---|
 | 6000 | 12150 | 150 | 0.2175 | certified (dual D = 3/11) |
-| 7000 | 14176 | 176 | 0.2226 | solver-trusted only (D = 0) |
+| 7000 | 14176 | 176 | 0.2226 | certified (aggregate split, D_A = 1/10) |
 | 8000 | 16185 | 185 | 0.2078 | certified (dual D = 1/11) |
 | 9000 | 18214 | 214 | 0.2164 | certified (dual D = 1/11) |
 | 10000 | 20230 | 230 | 0.2118 | certified (dual D = 6/11) |
-| 15000 | 30326 | 326 | 0.2090 | solver-trusted only (D = 0) |
+| 15000 | 30326 | 326 | 0.2090 | certified (aggregate split, D_A = 1/11) |
 
 For every row, an explicit witness subset of (n, f(n)] with product exactly
 n! is shipped (`cert390-<n>.json`), so f(n) ≤ value is certified by exact
 integer arithmetic. For the four "certified" rows, f(n) ≥ value is also
 certified independently of any solver by a rational LP-dual vector y with
 D(y) > 0 (below), checked in exact rational arithmetic by `verify390.py`.
-For n = 7000 and n = 15000 the LP relaxation has zero gap at f(n)−1
-(D(y) = 0 for the optimal dual), so the lower bound there rests on the
-HiGHS MILP infeasibility report and is labelled solver-trusted.
+For n = 7000 and n = 15000 the plain LP relaxation has zero gap at
+f(n)−1 (D(y) = 0), so those two rows were originally labelled
+solver-trusted. Follow-up 2026-12-26 (see FOLLOWUP.md): they are now
+certified by an aggregate split on the total count N(x) = sum_{j<f} x_j.
+Branch B duals prove N(x) <= T + 1/2 (T = 5939 resp. 12904) for every LP
+point, and branch A duals prove sum_{j>=f} x_j >= D_A > 0 whenever
+N(x) <= T; an integer subset of (n, f-1] would need N(x) integer and
+sum_{j>=f} x_j = 0, impossible in both branches. Exact rational check:
+`verify_branch.py` (stdlib only). No solver is trusted for any row now.
 
 Prior record found 2026-12-24: OEIS A193429 gives f(n) to n = 168; an
 Erdős Problem a Day submission reviewed 5 Dec 2026 (asymptotic claim
@@ -59,6 +65,7 @@ correctness of the certified rows does not depend on the solver.
 ```
 python3 verify390.py cert390-6000.json cert390-7000.json cert390-8000.json \
     cert390-9000.json cert390-10000.json cert390-15000.json
+python3 verify_branch.py branchcert390-7000.json branchcert390-15000.json
 nice -n 10 python3 solve390.py 6000 8000 9000 10000   # rediscovery, needs scipy
 ```
 
